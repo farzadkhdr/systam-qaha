@@ -70,11 +70,8 @@
             to { opacity: 1; transform: translateY(0); }
         }
 
-        /* ================= WATERMARK BACKGROUND ================= */
-        .watermark-bg {
-            position: relative;
-            isolation: isolate;
-        }
+        /* WATERMARK */
+        .watermark-bg { position: relative; isolation: isolate; }
         .watermark-bg::before {
             content: "";
             position: absolute;
@@ -88,15 +85,9 @@
             z-index: 0;
             border-radius: 1rem;
         }
-        .watermark-bg > * {
-            position: relative;
-            z-index: 1;
-        }
+        .watermark-bg > * { position: relative; z-index: 1; }
 
-        .watermark-table {
-            position: relative;
-            isolation: isolate;
-        }
+        .watermark-table { position: relative; isolation: isolate; }
         .watermark-table::before {
             content: "";
             position: absolute;
@@ -110,15 +101,9 @@
             z-index: 0;
             border-radius: 0.75rem;
         }
-        .watermark-table > * {
-            position: relative;
-            z-index: 1;
-        }
+        .watermark-table > * { position: relative; z-index: 1; }
 
-        .watermark-full {
-            position: relative;
-            isolation: isolate;
-        }
+        .watermark-full { position: relative; isolation: isolate; }
         .watermark-full::before {
             content: "";
             position: absolute;
@@ -131,10 +116,7 @@
             pointer-events: none;
             z-index: 0;
         }
-        .watermark-full > * {
-            position: relative;
-            z-index: 1;
-        }
+        .watermark-full > * { position: relative; z-index: 1; }
 
         #print-area { display: none; }
         @media print {
@@ -250,7 +232,6 @@
                 <p class="text-slate-400">یەکێک لە بەشەکانی خوارەوە هەڵبژێرە بۆ دەستپێکردن</p>
             </div>
 
-            <!-- STATS CARDS -->
             <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 max-w-5xl mx-auto w-full mb-10">
                 <button onclick="showSection('players')" class="glass glass-hover rounded-2xl p-4 flex flex-col items-center gap-2 transition-all duration-300 group text-center">
                     <div class="w-11 h-11 rounded-xl bg-gradient-to-br from-emerald-500/20 to-teal-600/20 border border-emerald-500/30 flex items-center justify-center group-hover:scale-110 transition-transform">
@@ -554,7 +535,7 @@
             </div>
         </section>
 
-        <!-- ALERTS (ONLY Firebase expired contracts) -->
+        <!-- ALERTS (Firebase ONLY) -->
         <section id="section-alerts" class="hidden fade-in">
             <div class="glass watermark-bg rounded-3xl p-6 border border-slate-700/60 overflow-hidden">
                 <div class="flex items-center gap-3 mb-6">
@@ -888,24 +869,52 @@
                 payments = JSON.parse(savedPayments);
             } else {
                 payments = [
-                    { id: 'pay_sample_1', playerId: 'p_sample_1', playerName: 'ئارام محەمەد ئەحمەد', amount: 25000, date: getTodayStr(), time: '10:30 AM', remainingAfter: 15000 }
+                    { id: 'pay_sample_1', playerId: 'p_sample_1', playerName: 'ئارام محەممەد ئەحمەد', amount: 25000, date: getTodayStr(), time: '10:30 AM', remainingAfter: 15000 }
                 ];
                 localStorage.setItem(KEYS.PAYMENTS, JSON.stringify(payments));
             }
         }
 
-        // ================= FIREBASE: گرێبەستی بەسەرچوو =================
+        // ================= FIREBASE: GRÊBESTÊN BESERÇÜ =================
+        async function syncExpiredToFirebase() {
+            try {
+                const expired = players.filter(p => isExpired(p.endDate));
+                const obj = {};
+                expired.forEach(p => {
+                    obj[p.id] = {
+                        id: p.id,
+                        name: p.name,
+                        phone: p.phone || '',
+                        startDate: p.startDate,
+                        endDate: p.endDate,
+                        fee: p.fee,
+                        paid: getPlayerPaidTotal(p.id)
+                    };
+                });
+                await fetch(`${FIREBASE_URL}/expired.json`, {
+                    method: 'PUT',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(obj)
+                });
+            } catch (err) {
+                console.error('Firebase sync error:', err);
+            }
+        }
+
+        async function deleteExpiredFromFirebase(playerId) {
+            try {
+                await fetch(`${FIREBASE_URL}/expired/${playerId}.json`, { method: 'DELETE' });
+            } catch (err) {
+                console.error('Firebase delete error:', err);
+            }
+        }
+
         async function fetchExpiredFromFirebase() {
             try {
                 const res = await fetch(`${FIREBASE_URL}/expired.json`);
                 if (!res.ok) throw new Error('HTTP ' + res.status);
                 const data = await res.json();
-
-                if (!data) {
-                    firebaseExpired = [];
-                    return;
-                }
-
+                if (!data) { firebaseExpired = []; return; }
                 const arr = Array.isArray(data) ? data : Object.values(data);
                 firebaseExpired = arr.map((item, i) => ({
                     id: item.id || ('fb_' + i),
@@ -926,11 +935,13 @@
             localStorage.setItem(KEYS.PLAYERS, JSON.stringify(players));
             updateExpiredBadge();
             updateDashboardStats();
+            syncExpiredToFirebase();
         }
 
         function savePayments() {
             localStorage.setItem(KEYS.PAYMENTS, JSON.stringify(payments));
             updateDashboardStats();
+            syncExpiredToFirebase();
         }
 
         function applyBranding() {
@@ -1300,6 +1311,7 @@
                 payments = payments.filter(x => x.playerId !== id);
                 savePlayers();
                 savePayments();
+                deleteExpiredFromFirebase(id);
                 renderPlayersTable();
                 showToast('یاریزان سڕایەوە', 'info');
             });
@@ -1556,6 +1568,9 @@
                             </div>
                         </div>
                         <div class="flex gap-2 pt-2 border-t border-slate-800">
+                            <button onclick="openRenewModal('${p.id}')" class="flex-1 bg-neonGreen/20 hover:bg-neonGreen text-neonGreen hover:text-slate-950 font-bold py-2.5 rounded-xl text-sm transition-all flex items-center justify-center gap-1.5">
+                                <i class="fa-solid fa-rotate text-xs"></i> نوێکردنەوە
+                            </button>
                             ${waPhone 
                                 ? `<a href="${waUrl}" target="_blank" class="flex-1 bg-emerald-600 hover:bg-emerald-500 text-white font-bold py-2.5 rounded-xl text-sm transition-all flex items-center justify-center gap-1.5">
                                     <i class="fa-brands fa-whatsapp text-base"></i> واتسئەپ
@@ -1570,7 +1585,17 @@
 
         function openRenewModal(id) {
             const p = players.find(x => x.id === id);
-            if (!p) return;
+            if (!p) {
+                const fb = firebaseExpired.find(x => x.id === id);
+                if (!fb) return;
+                document.getElementById('renew-p-id').value = fb.id;
+                document.getElementById('renew-player-name').textContent = fb.name;
+                document.getElementById('renew-start').value = getTodayStr();
+                document.getElementById('renew-end').value = getNextMonthStr();
+                document.getElementById('renew-fee').value = fb.fee;
+                openModal('renew-modal');
+                return;
+            }
             document.getElementById('renew-p-id').value = p.id;
             document.getElementById('renew-player-name').textContent = p.name;
             document.getElementById('renew-start').value = getTodayStr();
@@ -1579,18 +1604,38 @@
             openModal('renew-modal');
         }
 
-        function confirmRenew(e) {
+        async function confirmRenew(e) {
             e.preventDefault();
             const id = document.getElementById('renew-p-id').value;
             const p = players.find(x => x.id === id);
-            if (!p) return;
-            p.startDate = document.getElementById('renew-start').value;
-            p.endDate = document.getElementById('renew-end').value;
-            p.fee = Number(document.getElementById('renew-fee').value);
-            savePlayers();
+            
+            if (p) {
+                p.startDate = document.getElementById('renew-start').value;
+                p.endDate = document.getElementById('renew-end').value;
+                p.fee = Number(document.getElementById('renew-fee').value);
+                savePlayers();
+            } else {
+                const fb = firebaseExpired.find(x => x.id === id);
+                if (!fb) return;
+                const newPlayer = {
+                    id: fb.id,
+                    name: fb.name,
+                    phone: fb.phone || '',
+                    fee: Number(document.getElementById('renew-fee').value),
+                    startDate: document.getElementById('renew-start').value,
+                    endDate: document.getElementById('renew-end').value,
+                    photo: ''
+                };
+                players.unshift(newPlayer);
+                savePlayers();
+            }
+
+            await deleteExpiredFromFirebase(id);
+            await fetchExpiredFromFirebase();
+
             closeModal('renew-modal');
             renderAlerts();
-            showToast('گرێبەستی یاریزانەکە بە سەرکەوتوویی نوێکرایەوە!');
+            showToast('گرێبەست نوێکرایەوە و لە هەردوو سیستەم لابرا!');
         }
 
         function previewLogoUpload(e) {
@@ -1632,7 +1677,10 @@
             document.getElementById('header-date').textContent = getTodayStr();
             setInterval(updatePaymentClock, 10000);
 
-            // Load ONLY expired contracts from Firebase
+            await fetchExpiredFromFirebase();
+            updateExpiredBadge();
+            updateDashboardStats();
+            await syncExpiredToFirebase();
             await fetchExpiredFromFirebase();
             updateExpiredBadge();
             updateDashboardStats();
