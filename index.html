@@ -93,7 +93,6 @@
             z-index: 1;
         }
 
-        /* واتەمارک لە پشت خشتەکانیش */
         .watermark-table {
             position: relative;
             isolation: isolate;
@@ -116,7 +115,6 @@
             z-index: 1;
         }
 
-        /* واتەمارک بۆ شاشەی لۆگین (بە تەواوی شاشە) */
         .watermark-full {
             position: relative;
             isolation: isolate;
@@ -166,7 +164,7 @@
 
     <div id="toast-container" class="fixed top-5 left-5 z-[100] flex flex-col gap-3 pointer-events-none"></div>
 
-    <!-- LOCK SCREEN (with watermark) -->
+    <!-- LOCK SCREEN -->
     <div id="lock-screen" class="watermark-full fixed inset-0 z-50 flex items-center justify-center bg-darkbg/95 backdrop-blur-xl p-4">
         <div class="glass w-full max-w-md rounded-3xl p-8 text-center border border-slate-700/60 shadow-2xl relative overflow-hidden">
             <div class="absolute -top-20 -right-20 w-40 h-40 bg-neonBlue/20 rounded-full blur-3xl"></div>
@@ -231,9 +229,9 @@
             </div>
 
             <div class="flex items-center gap-2 sm:gap-3">
-                <button id="home-btn" onclick="showSection('dashboard')" class="hidden items-center gap-2 bg-slate-800/90 hover:bg-neonBlue hover:text-slate-950 text-slate-200 px-3.5 py-2 rounded-xl border border-slate-700 transition-all text-sm font-medium">
-                    <i class="fa-solid fa-grip text-xs"></i>
-                    <span class="hidden sm:inline">پەڕەی سەرەکی</span>
+                <button id="back-btn" onclick="showSection('dashboard')" class="hidden items-center gap-2 bg-slate-800/90 hover:bg-neonBlue hover:text-slate-950 text-slate-200 px-3.5 py-2 rounded-xl border border-slate-700 transition-all text-sm font-medium">
+                    <i class="fa-solid fa-arrow-right text-xs"></i>
+                    <span class="hidden sm:inline">گەڕانەوە (Esc)</span>
                 </button>
                 <button onclick="lockSystem()" title="قفڵکردنی سیستەم" class="flex items-center gap-2 bg-rose-500/15 hover:bg-rose-500 text-rose-400 hover:text-white px-3.5 py-2 rounded-xl border border-rose-500/30 transition-all text-sm font-medium">
                     <i class="fa-solid fa-right-from-bracket text-xs"></i>
@@ -245,11 +243,51 @@
 
     <main class="max-w-7xl mx-auto px-4 sm:px-8 py-8">
 
-        <!-- DASHBOARD (with watermark) -->
+        <!-- DASHBOARD -->
         <section id="section-dashboard" class="watermark-bg fade-in min-h-[75vh] flex flex-col justify-center">
             <div class="text-center mb-10">
                 <h2 class="text-2xl sm:text-3xl font-bold text-white mb-2">بەخێربێیت بۆ سیستەمی بەڕێوەبردن</h2>
                 <p class="text-slate-400">یەکێک لە بەشەکانی خوارەوە هەڵبژێرە بۆ دەستپێکردن</p>
+            </div>
+
+            <!-- STATS CARDS -->
+            <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 max-w-5xl mx-auto w-full mb-10">
+                <!-- Total Players -->
+                <button onclick="showSection('players')" class="glass glass-hover rounded-2xl p-4 flex flex-col items-center gap-2 transition-all duration-300 group text-center">
+                    <div class="w-11 h-11 rounded-xl bg-gradient-to-br from-emerald-500/20 to-teal-600/20 border border-emerald-500/30 flex items-center justify-center group-hover:scale-110 transition-transform">
+                        <i class="fa-solid fa-users text-lg text-neonGreen"></i>
+                    </div>
+                    <p class="text-[11px] text-slate-400">کۆی یاریزانەکان</p>
+                    <p id="stat-total-players" class="text-xl font-bold text-white">0</p>
+                </button>
+
+                <!-- Total Paid -->
+                <button onclick="showSection('history')" class="glass glass-hover rounded-2xl p-4 flex flex-col items-center gap-2 transition-all duration-300 group text-center">
+                    <div class="w-11 h-11 rounded-xl bg-gradient-to-br from-cyan-500/20 to-blue-600/20 border border-cyan-500/30 flex items-center justify-center group-hover:scale-110 transition-transform">
+                        <i class="fa-solid fa-hand-holding-dollar text-lg text-neonCyan"></i>
+                    </div>
+                    <p class="text-[11px] text-slate-400">کۆی پارەی واسڵکراو</p>
+                    <p id="stat-total-paid" class="text-sm sm:text-base font-bold text-neonCyan">0 د.ع</p>
+                </button>
+
+                <!-- Total Remaining -->
+                <button onclick="showSection('players')" class="glass glass-hover rounded-2xl p-4 flex flex-col items-center gap-2 transition-all duration-300 group text-center">
+                    <div class="w-11 h-11 rounded-xl bg-gradient-to-br from-rose-500/20 to-orange-600/20 border border-rose-500/30 flex items-center justify-center group-hover:scale-110 transition-transform">
+                        <i class="fa-solid fa-coins text-lg text-neonRed"></i>
+                    </div>
+                    <p class="text-[11px] text-slate-400">کۆی پارەی ماوە</p>
+                    <p id="stat-total-remaining" class="text-sm sm:text-base font-bold text-neonRed">0 د.ع</p>
+                </button>
+
+                <!-- Expired -->
+                <button onclick="showSection('alerts')" class="glass glass-hover rounded-2xl p-4 flex flex-col items-center gap-2 transition-all duration-300 group text-center relative">
+                    <span id="stat-expired-badge" class="hidden absolute top-2 left-2 bg-neonRed text-white text-[10px] font-bold px-1.5 py-0.5 rounded-full">0</span>
+                    <div class="w-11 h-11 rounded-xl bg-gradient-to-br from-rose-500/20 to-fuchsia-600/20 border border-rose-500/30 flex items-center justify-center group-hover:scale-110 transition-transform">
+                        <i class="fa-solid fa-calendar-xmark text-lg text-neonRed"></i>
+                    </div>
+                    <p class="text-[11px] text-slate-400">گرێبەست تەواو بوو</p>
+                    <p id="stat-total-expired" class="text-xl font-bold text-neonRed">0</p>
+                </button>
             </div>
 
             <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 max-w-5xl mx-auto w-full">
@@ -382,7 +420,7 @@
             </div>
         </section>
 
-        <!-- PLAYERS LIST (CARD VIEW) -->
+        <!-- PLAYERS LIST -->
         <section id="section-players" class="hidden fade-in">
             <div class="glass watermark-bg rounded-3xl p-6 border border-slate-700/60 overflow-hidden">
                 <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
@@ -403,9 +441,7 @@
                     </div>
                 </div>
 
-                <div id="players-cards" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
-                    <!-- Filled via JS -->
-                </div>
+                <div id="players-cards" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5"></div>
             </div>
         </section>
 
@@ -862,10 +898,12 @@
         function savePlayers() {
             localStorage.setItem(KEYS.PLAYERS, JSON.stringify(players));
             updateExpiredBadge();
+            updateDashboardStats();
         }
 
         function savePayments() {
             localStorage.setItem(KEYS.PAYMENTS, JSON.stringify(payments));
+            updateDashboardStats();
         }
 
         function applyBranding() {
@@ -914,12 +952,39 @@
         function updateExpiredBadge() {
             const count = players.filter(p => isExpired(p.endDate)).length;
             const badge = document.getElementById('expired-badge');
+            const statBadge = document.getElementById('stat-expired-badge');
             if (count > 0) {
                 badge.textContent = count;
                 badge.classList.remove('hidden');
+                if (statBadge) {
+                    statBadge.textContent = count;
+                    statBadge.classList.remove('hidden');
+                }
             } else {
                 badge.classList.add('hidden');
+                if (statBadge) statBadge.classList.add('hidden');
             }
+        }
+
+        function updateDashboardStats() {
+            const totalPlayers = players.length;
+            const totalPaid = payments.reduce((sum, p) => sum + Number(p.amount), 0);
+            let totalRemaining = 0;
+            players.forEach(p => {
+                const paid = getPlayerPaidTotal(p.id);
+                const rem = p.fee - paid;
+                if (rem > 0) totalRemaining += rem;
+            });
+            const totalExpired = players.filter(p => isExpired(p.endDate)).length;
+
+            const el1 = document.getElementById('stat-total-players');
+            const el2 = document.getElementById('stat-total-paid');
+            const el3 = document.getElementById('stat-total-remaining');
+            const el4 = document.getElementById('stat-total-expired');
+            if (el1) el1.textContent = totalPlayers;
+            if (el2) el2.textContent = formatMoney(totalPaid);
+            if (el3) el3.textContent = formatMoney(totalRemaining);
+            if (el4) el4.textContent = totalExpired;
         }
 
         function handleSystemLogin(e) {
@@ -930,6 +995,7 @@
                 err.classList.add('hidden');
                 document.getElementById('lock-screen').classList.add('hidden');
                 document.getElementById('system-password-input').value = '';
+                updateDashboardStats();
             } else {
                 err.classList.remove('hidden');
             }
@@ -968,14 +1034,15 @@
             });
             document.getElementById(`section-${name}`).classList.remove('hidden');
 
-            const homeBtn = document.getElementById('home-btn');
+            const backBtn = document.getElementById('back-btn');
             if (name === 'dashboard') {
-                homeBtn.classList.add('hidden');
-                homeBtn.classList.remove('flex');
+                backBtn.classList.add('hidden');
+                backBtn.classList.remove('flex');
                 updateExpiredBadge();
+                updateDashboardStats();
             } else {
-                homeBtn.classList.remove('hidden');
-                homeBtn.classList.add('flex');
+                backBtn.classList.remove('hidden');
+                backBtn.classList.add('flex');
             }
 
             if (name === 'register') {
@@ -995,6 +1062,19 @@
                 renderAlerts();
             }
         }
+
+        // ESC key to go back
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') {
+                const modalsOpen = ['edit-player-modal', 'renew-modal', 'edit-payment-modal', 'confirm-modal', 'settings-lock-modal']
+                    .some(id => !document.getElementById(id).classList.contains('hidden'));
+                if (modalsOpen) return;
+                const dash = document.getElementById('section-dashboard');
+                if (dash.classList.contains('hidden')) {
+                    showSection('dashboard');
+                }
+            }
+        });
 
         function previewRegPhoto(e) {
             const file = e.target.files[0];
@@ -1039,7 +1119,6 @@
             showToast('یاریزان بە سەرکەوتوویی تۆمارکرا!');
         }
 
-        // --- PLAYERS CARD VIEW ---
         function renderPlayersTable() {
             const q = document.getElementById('search-players').value.trim().toLowerCase();
             const container = document.getElementById('players-cards');
@@ -1523,6 +1602,7 @@
             loadData();
             applyBranding();
             updateExpiredBadge();
+            updateDashboardStats();
             document.getElementById('header-date').textContent = getTodayStr();
             setInterval(updatePaymentClock, 10000);
         });
