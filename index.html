@@ -875,7 +875,7 @@
             }
         }
 
-        // ================= FIREBASE SYNC (فقط ناردنی داتا) =================
+        // ================= FIREBASE SYNC =================
         async function syncExpiredToFirebase() {
             try {
                 const expired = players.filter(p => isExpired(p.endDate));
@@ -1529,7 +1529,7 @@
             return clean;
         }
 
-        // ================= ALERTS (لە Firebase دەخوێندرێتەوە) =================
+        // ================= ALERTS =================
         function renderAlerts() {
             const grid = document.getElementById('alerts-grid');
             const countText = document.getElementById('alerts-count-text');
@@ -1630,7 +1630,6 @@
                 savePlayers();
             }
 
-            // دوای نوێکردنەوە، تەنها لە Firebase دەسڕدرێتەوە (بۆ ئەوەی لە سیستەمی دووەمیش لادەچێت)
             deleteExpiredFromFirebase(id).then(() => {
                 fetchExpiredFromFirebase().then(() => {
                     closeModal('renew-modal');
@@ -1673,8 +1672,7 @@
             showToast('ڕێکخستنەکان بە سەرکەوتوویی پاشەکەوتکران!');
         }
 
-        // ================= AUTO-SYNC (ناردنی داتا بۆ Firebase) =================
-        // ئەمە تەنها ناردنە بۆ Firebase، وەرگرتنەوە نییە
+        // ================= INIT & AUTO-SYNC =================
         window.addEventListener('DOMContentLoaded', async () => {
             loadData();
             applyBranding();
@@ -1683,17 +1681,23 @@
             document.getElementById('header-date').textContent = getTodayStr();
             setInterval(updatePaymentClock, 10000);
 
-            // سینکی سەرەتایی — ناردنی گرێبەستە بەسەرچووەکان بۆ Firebase
+            // سینکی سەرەتایی
             await syncExpiredToFirebase();
             await fetchExpiredFromFirebase();
             updateExpiredBadge();
             updateDashboardStats();
 
-            // هەر ٣٠ چرکە جارێک — ناردنی گرێبەستە بەسەرچووەکان بۆ Firebase
-            // (تەنها ناردن، نەک وەرگرتنەوە)
+            // هەر ٥ چرکە جارێک — ناردن + وەرگرتنەوە بۆ نوێکردنەوەی ئامارەکان
             setInterval(async () => {
                 await syncExpiredToFirebase();
-            }, 30000);
+                await fetchExpiredFromFirebase();
+                updateExpiredBadge();
+                updateDashboardStats();
+                const alertsSection = document.getElementById('section-alerts');
+                if (!alertsSection.classList.contains('hidden')) {
+                    renderAlerts();
+                }
+            }, 5000);
         });
     </script>
 </body>
