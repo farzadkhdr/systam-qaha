@@ -82,13 +82,36 @@
             background-image: url('https://raw.githubusercontent.com/farzadkhdr/systam-qaha/main/C806206E-DEE2-4A4D-BD82-08BD6D6563E8.jpeg');
             background-repeat: no-repeat;
             background-position: center;
-            background-size: 55%;
-            opacity: 0.08;
+            background-size: cover;
+            opacity: 0.10;
             pointer-events: none;
             z-index: 0;
             border-radius: 1rem;
         }
         .watermark-bg > * {
+            position: relative;
+            z-index: 1;
+        }
+
+        /* واتەمارک لە پشت خشتەکانیش */
+        .watermark-table {
+            position: relative;
+            isolation: isolate;
+        }
+        .watermark-table::before {
+            content: "";
+            position: absolute;
+            inset: 0;
+            background-image: url('https://raw.githubusercontent.com/farzadkhdr/systam-qaha/main/C806206E-DEE2-4A4D-BD82-08BD6D6563E8.jpeg');
+            background-repeat: no-repeat;
+            background-position: center;
+            background-size: cover;
+            opacity: 0.10;
+            pointer-events: none;
+            z-index: 0;
+            border-radius: 0.75rem;
+        }
+        .watermark-table > * {
             position: relative;
             z-index: 1;
         }
@@ -394,7 +417,7 @@
                     </div>
                 </div>
 
-                <div class="overflow-x-auto rounded-2xl border border-slate-800">
+                <div class="watermark-table overflow-x-auto rounded-2xl border border-slate-800">
                     <table class="w-full text-right text-sm whitespace-nowrap">
                         <thead class="bg-slate-900/90 text-slate-300 border-b border-slate-800">
                             <tr>
