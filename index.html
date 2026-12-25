@@ -535,7 +535,7 @@
             </div>
         </section>
 
-        <!-- ALERTS (Firebase ONLY) -->
+        <!-- ALERTS (Firebase) -->
         <section id="section-alerts" class="hidden fade-in">
             <div class="glass watermark-bg rounded-3xl p-6 border border-slate-700/60 overflow-hidden">
                 <div class="flex items-center gap-3 mb-6">
@@ -869,13 +869,13 @@
                 payments = JSON.parse(savedPayments);
             } else {
                 payments = [
-                    { id: 'pay_sample_1', playerId: 'p_sample_1', playerName: 'ئارام محەممەد ئەحمەد', amount: 25000, date: getTodayStr(), time: '10:30 AM', remainingAfter: 15000 }
+                    { id: 'pay_sample_1', playerId: 'p_sample_1', playerName: 'ئارام محەمەد ئەحمەد', amount: 25000, date: getTodayStr(), time: '10:30 AM', remainingAfter: 15000 }
                 ];
                 localStorage.setItem(KEYS.PAYMENTS, JSON.stringify(payments));
             }
         }
 
-        // ================= FIREBASE: GRÊBESTÊN BESERÇÜ =================
+        // ================= FIREBASE SYNC (فقط ناردنی داتا) =================
         async function syncExpiredToFirebase() {
             try {
                 const expired = players.filter(p => isExpired(p.endDate));
@@ -1529,7 +1529,7 @@
             return clean;
         }
 
-        // ================= ALERTS: ONLY Firebase expired contracts =================
+        // ================= ALERTS (لە Firebase دەخوێندرێتەوە) =================
         function renderAlerts() {
             const grid = document.getElementById('alerts-grid');
             const countText = document.getElementById('alerts-count-text');
@@ -1604,7 +1604,7 @@
             openModal('renew-modal');
         }
 
-        async function confirmRenew(e) {
+        function confirmRenew(e) {
             e.preventDefault();
             const id = document.getElementById('renew-p-id').value;
             const p = players.find(x => x.id === id);
@@ -1630,12 +1630,16 @@
                 savePlayers();
             }
 
-            await deleteExpiredFromFirebase(id);
-            await fetchExpiredFromFirebase();
-
-            closeModal('renew-modal');
-            renderAlerts();
-            showToast('گرێبەست نوێکرایەوە و لە هەردوو سیستەم لابرا!');
+            // دوای نوێکردنەوە، تەنها لە Firebase دەسڕدرێتەوە (بۆ ئەوەی لە سیستەمی دووەمیش لادەچێت)
+            deleteExpiredFromFirebase(id).then(() => {
+                fetchExpiredFromFirebase().then(() => {
+                    closeModal('renew-modal');
+                    renderAlerts();
+                    updateExpiredBadge();
+                    updateDashboardStats();
+                    showToast('گرێبەست نوێکرایەوە و لە هەردوو سیستەم لابرا!');
+                });
+            });
         }
 
         function previewLogoUpload(e) {
@@ -1669,6 +1673,8 @@
             showToast('ڕێکخستنەکان بە سەرکەوتوویی پاشەکەوتکران!');
         }
 
+        // ================= AUTO-SYNC (ناردنی داتا بۆ Firebase) =================
+        // ئەمە تەنها ناردنە بۆ Firebase، وەرگرتنەوە نییە
         window.addEventListener('DOMContentLoaded', async () => {
             loadData();
             applyBranding();
@@ -1677,13 +1683,17 @@
             document.getElementById('header-date').textContent = getTodayStr();
             setInterval(updatePaymentClock, 10000);
 
-            await fetchExpiredFromFirebase();
-            updateExpiredBadge();
-            updateDashboardStats();
+            // سینکی سەرەتایی — ناردنی گرێبەستە بەسەرچووەکان بۆ Firebase
             await syncExpiredToFirebase();
             await fetchExpiredFromFirebase();
             updateExpiredBadge();
             updateDashboardStats();
+
+            // هەر ٣٠ چرکە جارێک — ناردنی گرێبەستە بەسەرچووەکان بۆ Firebase
+            // (تەنها ناردن، نەک وەرگرتنەوە)
+            setInterval(async () => {
+                await syncExpiredToFirebase();
+            }, 30000);
         });
     </script>
 </body>
